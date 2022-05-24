@@ -1,22 +1,26 @@
-The settings in this page are intended for specific use cases. Their functionality is described in this article. Please refrain from using them unless you are certain you need them.
+このページに記載された設定は、特定のユースケースを想定しています。  
+その機能については、この記事で説明していますが、必要でない限り使用はお控えください。
 
-## Enable console
+## コンソールを有効にする
 
-This allocates a console window for Explorer. In there, debug information about what ExplorerPatcher is doing is printed. It may look something like this:
+ExplorerPatcherのデバッグ情報が表示されるコンソールを有効にします。以下はコンソールの表示例です:
 
 ![image](https://user-images.githubusercontent.com/6503598/145723502-a969a371-c24c-434a-84b3-addc37d3934d.png)
 
-This is very useful when debugging ExplorerPatcher. It may be useful to enable it when trying to trace an issue. In day to day use, it is not required and should be kept disabled.
+これは、ExplorerPatcherをデバッグするときに利用できます。しかし、開発者で無い限りこの機能は無効にしておくべきです。
 
-Also, please note that closing that window will restart File Explorer. To be able to close it, disable "Enable console", then close the window.
+また、コンソールウィンドウを閉じるとExplorerが再起動しますのでご注意ください。  
+コンソールを閉じるには、高度な設定から「コンソールを有効にする」を無効にしてから閉じてください。
 
-## Dump memory leaks
+## メモリリークをダンプする
 
-Prints information about block of memory currently allocated by ExplorerPatcher in the console. Does something observable only if you have "Enable console" active.
+ExplorerPatcherに現在割り当てられているメモリブロックの情報をコンソールに表示します。  
+「コンソールを有効にする」を有効にしている場合のみ確認が可能です。
 
-Also, please note that memory allocations are instrumented only in debug builds. You will see nothing when using this with a release build of ExplorerPatcher, like the ones distributed from GitHub. As well, this option resets to disabled as soon as it is used, so you will always see a cross near it, never a tick.
+また、デバッグビルドの場合のみ、この機能が利用できます。  
+GitHubから配布されているようなExplorerPatcherのリリースビルドでこのオプションを使用しても何も表示されず、設定で有効にすることはできません。
 
-The output looks something like this:
+出力は以下のようになります:
 
 ```
 [Memcheck] Dumping memory leaks...
@@ -35,45 +39,59 @@ GDI     GDIp    USER    USERp
 281     295     157     180
 ```
 
-This is VERY useful to determine whether the application leaks memory. Basically, all the entries shown should come from controlled and known sources. It is of high importance especially for the application developers.
+これは、アプリケーションがメモリをリークしているかどうかを判断するのに非常に有効です。基本的に、表示されるすべてのエントリは、管理された既知のソースからのものであるべきです。  
+特に開発者にとっては重要でしょう。
 
-## Double click the taskbar to toggle auto-hide
+## タスクバーのダブルクリックで自動非表示
 
-This option is not working as intended and it is subject to being removed in the future. What it should to is toggle the taskbar's auto-hide status when the user double clicks it. At the moment (v41.0), it works like this:
+このオプションは意図したとおりに動作していないため、将来的に削除される可能性があります。  
+タスクバーをダブルクリックすると、タスクバーの自動非表示が切り替わるようにするものです。現時点(v41.0)では、以下のように動作しています。:
 
-* Windows 10 taskbar: Works only on the primary taskbar, and only when the "Lock taskbar" option is set. Does not work when the taskbar is unlocked or on secondary taskbars.
-* Windows 11 taskbar: Works on both primary and secondary taskbars
+* Windows 10 : プライマリ・タスクバー上で、"タスクバーをロック "オプションが設定されているときのみ動作します。タスクバーのロックが解除されているとき、およびセカンダリー・タスクバーでは動作しません。
+* Windows 11 : プライマリおよびセカンダリの両方のタスクバーで動作しています。
 
-The reason it fails to work properly with the Windows 10 taskbar is because the old taskbar actually can do stuff in regard to user clicks on it (for example, its internal state machine transitions to a new state when the user presses the button, expecting an eventual drag). If I hook and inhibit this behaviors, you lose built-in features. If I do not inhibit it, the taskbar redirects the subsequent click (which would make a double click) to some other surface, and the hook is unable to capture it and figure out whether the user double clicked. The only way to reliably catch the double click is to install a global mouse hook, but I do not really fancy doing this just for this functionality. A working alternative that uses global mouse hooks is to use an AutoHotkey script. More details in [this thread](https://github.com/valinet/ExplorerPatcher/discussions/389), where the implementation of this feature is discussed.
+Windows 10で正常に動作しないのは、古いタスクバーがユーザーのクリックに関して実際に何かをすることができるからです。（たとえば、ユーザーがボタンを押すと内部のステートマシンが新しい状態に遷移し、最終的にドラッグされることを期待します）  
+この動作をフックして禁止するとビルトインの機能が失われますし、これを禁止しなければタスクバーはその後のクリック（ダブルクリックになる）を他の面にリダイレクトしてしまうため、フックはそれを捕捉してユーザーがダブルクリックしたかどうかを把握することができないのです。  
+ダブルクリックを確実に把握する唯一の方法は、グローバルなマウスフックをインストールすることですが、私はこの機能のためだけにこれを行うのはあまり気が進みません。  
+グローバルマウスフックの代替案として、AutoHotkeyスクリプトがあります。詳しくは [このスレッド](https://github.com/valinet/ExplorerPatcher/discussions/389)で、この機能の実装について説明されています。
 
-## Show Windows build info on the desktop
+## Windowsのビルド情報をデスクトップに表示
 
-Displays the current Windows build on the desktop, similar to how it appears by default in Insider Preview builds. Like so:
+Insider Previewで表示されるのと同様に、デスクトップに現在のWindowsビルドを表示します:
 
 ![image](https://user-images.githubusercontent.com/6503598/145723758-7e7eef77-a586-409d-b6c1-22f9248551dd.png)
 
-## Enable advanced mitigations for correct rendering using classic theme
+## クラシックテーマを使用した正しいレンダリングのための高度な緩和策を有効にする
 
-Enables supplementary hooks and code paths in ExplorerPatcher that mitigate issues with the Windows UI when themes are disabled. This is mainly used by people using this to enable the classic theme. More details about this [here](https://github.com/valinet/ExplorerPatcher/discussions/167) and [here](https://github.com/valinet/ExplorerPatcher/discussions/101).
+テーマが無効な場合の Windows UI の問題を緩和する ExplorerPatcher の補助フックとコードパスを有効にします。  
+これは主に、クラシックテーマを有効にするために使用している人が使用します。これについての詳細は[ここ](https://github.com/valinet/ExplorerPatcher/discussions/167) と [ここ](https://github.com/valinet/ExplorerPatcher/discussions/101)にあります。
 
-## Enable SysListView32 for Explorer views
+## エクスプローラのビューでSysListView32を有効にする
 
-Enables the legacy control used to display folders in File Explorer. This control is deprecated, but some people prefer it, especially because it integrates better with the classic theme, providing less padding. On the other hand, it has known issues with the dark theme, for example, as described [here](https://github.com/valinet/ExplorerPatcher/issues/316).
+ファイルエクスプローラのフォルダ表示に使用されていたレガシーコントロールを有効にします。  
+この機能は非推奨ですが、特にクラシックテーマとの統合がよく、余白が少ないため、これを好む人もいます。  
+しかし、ダークテーマなどには、[こちら](https://github.com/valinet/ExplorerPatcher/issues/316)のような既知の問題があります。
 
-## Hide the program settings item ("Properties") from the taskbar context menu
+## タスクバーのコンテキストメニューからプログラムの設定項目（"プロパティ"）を非表示にする
 
-By default, to access the program's configuration interface, you can right click the taskbar and choose "Properties" from the context menu. However, that can interfere with some people's muscle memory of the menu, and thus this advanced option is provided to hide the item. Beware that if you enable this, you may be left with no graphical way of accessing the configuration interface (you still have the option to enable a similar item to be shown in the Win+X menu - check out the "Other" section). If you are facing such a situation, click the Start button, type "run" (or press [Win]+[R]) and enter the following command: `rundll32 C:\Windows\dxgi.dll,ZZGUI` to open the configuration window manually.
+デフォルトでは、プログラムの設定インターフェースにアクセスするには、タスクバーを右クリックし、コンテキストメニューから「プロパティ」を選択します。  
+しかし、人によってはメニューの並びが変わることで操作ミスなどが発生する可能性があるため、高度な設定として「プロパティ」メニューを非表示にするために提供されています。  
+このオプションを有効にすると、設定インターフェースにアクセスするためのグラフィカルな方法がなくなる可能性があるので注意してください。（Win+Xメニューに同様の項目を表示させるオプションがあります。詳細は「その他」のセクションをご覧ください）  
+このような状況に直面した場合は、スタートボタンをクリックし、「run」（または[Win]+[R]）と入力して、次のコマンドを入力してください。`rundll32 C:\Windows\dxgi.dll,ZZGUI`  
+これで設定画面が開くはずです。
 
-## Enable symbols download
+## シンボルのダウンロードを有効化する
 
-You can use this to prevent the application from automatically downloading symbol data from Microsoft when symbol data is not already present locally or built right into the application itself. This is usually the case with new Windows Insider builds, or immediately after a new Windows stable build is released. More information about symbols is available [here](https://github.com/valinet/ExplorerPatcher/wiki/Symbols).
+シンボルデータがローカルに存在しない場合や、アプリケーション自体に組み込まれていない場合に、アプリケーションが自動的にMicrosoftからシンボルデータをダウンロードするのを防ぐために使用できます。  
+これは通常、新しいWindows Insiderビルドや、新しいWindows安定版ビルドがリリースされた直後のケースです。シンボルに関するより詳しい情報は[こちら](https://github.com/valinet/ExplorerPatcher/wiki/Symbols)をご覧ください。
+## エクスプローラーのメインプロセスからスタートメニューをフックしない（永久に無効）
 
-## Do not hook Start menu from main Explorer process (permanently disabled)
+これは何の効果もないので、無効のままにしておいてください。
 
-This does not have any effect and should be left disabled.
+## ログオン時の補助遅延
 
-## Supplementary delay at logon
+ログオン時に `ShellDesktopSwitchEvent` スイッチイベントがシグナルされるまでのカスタムディレイを設定することができます。  
+このイベントがシグナルされると、 `winlogon` はログイン画面 (ユーザーアカウント名と "Welcome" というテキストが表示される画面) を隠し、デスクトップを表示することができるようになります。  
+デフォルトでは、アプリケーションは自動的に最適な遅延時間を決定しますが、ここでオーバーライドすることができます。
 
-Allows you to configure a custom delay at logon before the `ShellDesktopSwitchEvent` switch event is signaled. Signaling this event is what makes `winlogon` hide the login screen (the thing where it shows your user account's name and the text "Welcome") and display the desktop. By default, the application automatically determines the best delay to apply, but you can override that here.
-
-P.S. The delay at logon when using the `UndockingDisabled` registry entry instead of `explorer` is caused because nothing signals that event in Windows 11 when using the classic taskbar, for some reason only Microsoft *may* know.
+追伸：レジストリ項目 `UndockingDisabled` を `explorer` の代わりに使用するとログオン時に遅延が発生するのは、Windows 11 でクラシックタスクバーを使用しているときにそのイベントを通知するものがないためです。
